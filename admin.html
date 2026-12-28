@@ -141,6 +141,13 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:
 .meta .tag-a{color:var(--green);font-weight:900}
 .meta .tag-d{color:var(--red);font-weight:900}
 .pactions{display:flex;gap:6px;flex-wrap:wrap}
+.placebadges{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.pbadge{font-size:9.5px;font-weight:900;letter-spacing:.5px;padding:3px 8px;border-radius:99px;border:1.5px solid #cfcfd6;background:#fff;color:#5a5a66}
+.pbadge.free{background:#e6f0ff;color:#2b7de9;border-color:#b3d0ff}
+.pbadge.premium{background:#fff8e6;color:#b58600;border-color:#f5d76e}
+.pbadge.here{box-shadow:0 0 0 2px rgba(11,11,15,.18)}
+html.gx-dark .pbadge{background:var(--gx-s2)!important;color:var(--gx-t1)!important;border-color:var(--gx-line)!important}
+
 .foot{text-align:center;color:#aaa;font-size:11px;letter-spacing:1.5px;padding:28px 8px 10px;font-weight:700}
 .status-log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.7;max-height:140px;overflow-y:auto;margin-top:10px;padding:10px;background:#0a0a0a;border-radius:8px;color:#ffffff;border:1.5px solid #333}
 .status-log .line{display:block;margin:2px 0}
@@ -739,7 +746,7 @@ var RAW=window.GX_ROLE||'home';var ROLE=RAW==='admin'?'admin':'user';document.do
 var DB='https://test-795b1-default-rtdb.firebaseio.com/ui_config.json';
 var SNDIDS=['click','soft','glass','chime','pop','bubble','drop','wood','marimba','bell','coin','harp','success','sparkle','laser','retro','snap','type','whoosh','thump','tick','off'];
 var OPT={mode:['light','dark','auto','amoled','gold','glass','neon','custom'],fx:['none','particles','aurora','stars'],enter:['off','soft','premium'],sound:['on','off'],float:['on','off'],page:['off','smooth','shatter'],sndBtn:SNDIDS,sndCard:SNDIDS,sndGo:SNDIDS,vol:['low','mid','high']};
-var DEF={ccolor:'#2b7de9',mode:'light',fx:'particles',enter:'premium',sound:'on',float:'on',page:'smooth',sndBtn:'click',sndCard:'glass',sndGo:'chime',vol:'mid'};
+var DEF={ccolor:'#2b7de9',acc:'',mode:'light',fx:'particles',enter:'premium',sound:'on',float:'on',page:'smooth',sndBtn:'click',sndCard:'glass',sndGo:'chime',vol:'mid'};
 /* PAGE SWITCHES: every animation can be turned on/off separately for the HOME page and the LOGIN page (values: both | home | login | none) */
 var PGK=['fx','float','enter','snow','crystal','sparkle','wind','storm','frost','aurora','icicle','moon','scene','fog'];
 var PGV=['both','home','login','none'];
@@ -777,7 +784,7 @@ function cleanWx(w,legacy){
 }
 var cfg=clean(read());
 function read(){try{return JSON.parse(localStorage.getItem('gx_ui')||'{}')}catch(e){return {}}}
-function clean(o){var r={};o=o||{};for(var k in DEF){if(k==='ccolor'){r[k]=/^#[0-9a-fA-F]{6}$/.test(o[k]||'')?String(o[k]).toLowerCase():DEF[k];continue}r[k]=(OPT[k].indexOf(o[k])>-1)?o[k]:DEF[k]}r.wx=cleanWx(o.wx,o.cool);r.pg=cleanPg(o.pg);r.ci=cleanCi(o.ci);return r}
+function clean(o){var r={};o=o||{};for(var k in DEF){if(k==='acc'){r[k]=/^#[0-9a-fA-F]{6}$/.test(o[k]||'')?String(o[k]).toLowerCase():'';continue}if(k==='ccolor'){r[k]=/^#[0-9a-fA-F]{6}$/.test(o[k]||'')?String(o[k]).toLowerCase():DEF[k];continue}r[k]=(OPT[k].indexOf(o[k])>-1)?o[k]:DEF[k]}r.wx=cleanWx(o.wx,o.cool);r.pg=cleanPg(o.pg);r.ci=cleanCi(o.ci);return r}
 var root=document.documentElement;
 var LOW=((navigator.hardwareConcurrency||8)<=4)||((navigator.deviceMemory||8)<=3)||/Android [4-8]([.;)]| )/.test(navigator.userAgent||'');
 if(LOW){root.classList.add('gx-low');
@@ -787,7 +794,7 @@ if(LOW){root.classList.add('gx-low');
 
 /* ---------- THEME ---------- */
 var TH=['gx-dark','gx-amoled','gx-gold','gx-glass','gx-neon','gx-custom','gx-lt'];
-var CV=['--gx-bg-rgb','--bg','--card','--soft','--text','--muted','--line','--gx-s1','--gx-s2','--gx-s3','--gx-line','--gx-t1','--gx-t2','--gold','--gold-2','--gold-deep','--ink','--ash','--rule','--paper','color-scheme'];
+var CV=['--gx-bg-rgb','--bg','--card','--soft','--text','--muted','--line','--gx-s1','--gx-s2','--gx-s3','--gx-line','--gx-t1','--gx-t2','--gold','--gold-2','--gold-deep','--gx-acc','--gx-acc-2','--gx-acc-3','--gx-acc-rgb','--gx-acc-ink','--ink','--ash','--rule','--paper','color-scheme'];
 function sysDark(){return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches}
 function themeList(){var m=cfg.mode;if(m==='custom')return['gx-dark','gx-custom'];if(m==='auto')m=sysDark()?'dark':'light';return m==='light'?[]:m==='dark'?['gx-dark']:['gx-dark','gx-'+m]}
 /* ---------- CUSTOM COLOUR THEME: any colour -> a full palette whose text is always readable (contrast >= 4.5:1) ---------- */
@@ -811,7 +818,7 @@ function pal(hex){
 }
 var lastSig='';
 function applyTheme(){
-  var sig=cfg.mode+'|'+cfg.ccolor,tx=lastSig&&lastSig!==sig&&root.classList.contains('gx-ready');lastSig=sig;
+  var sig=cfg.mode+'|'+cfg.ccolor+'|'+(cfg.acc||''),tx=lastSig&&lastSig!==sig&&root.classList.contains('gx-ready');lastSig=sig;
   if(tx){root.classList.add('gx-tx');clearTimeout(applyTheme.tm);applyTheme.tm=setTimeout(function(){root.classList.remove('gx-tx')},520)}
   TH.forEach(function(c){root.classList.remove(c)});
   var l=themeList();l.forEach(function(c){root.classList.add(c)});
@@ -825,6 +832,19 @@ function applyTheme(){
     S('--gold',rs(P.ac));S('--gold-2',rs(P.ac2));S('--gold-deep',rs(P.ac3));S('--ink',rs(P.t1));S('--ash',rs(P.t2));S('--rule',rs(P.ln));S('--paper',rs(P.s1));
     S('color-scheme',P.light?'light':'dark');
   }
+
+  /* ACCENT COLOUR: separate from the theme. Theme keeps background/cards/text; accent only recolours buttons, borders, glow */
+  try{
+    var AC=(cfg.mode==='custom')?'':(cfg.acc||'');
+    root.classList.toggle('gx-acc',!!AC);
+    if(AC){
+      var q=hx(AC),Wc={r:255,g:255,b:255},Kc={r:0,g:0,b:0},St=root.style.setProperty.bind(root.style);
+      St('--gx-acc',rs(q));St('--gx-acc-2',rs(mx(q,Kc,.28)));St('--gx-acc-3',rs(mx(q,Kc,.5)));
+      St('--gx-acc-rgb',q.r+','+q.g+','+q.b);
+      St('--gx-acc-ink',cr(q,Kc)>=cr(q,Wc)?'#0b0b0f':'#ffffff');
+      if(!document.getElementById('gxAccCss')){var st=document.createElement('style');st.id='gxAccCss';st.textContent=".gx-acc{--gold:var(--gx-acc)!important;--gold-2:var(--gx-acc-2)!important;--gold-deep:var(--gx-acc-3)!important}\nhtml.gx-acc .btn-launch,html.gx-acc .gxg-unlock,html.gx-acc .cg-btn,html.gx-acc .cg-badge,html.gx-acc .gx-pin.on,html.gx-acc #gxAll .gx-f button.on,html.gx-acc .btn.primary{background:var(--gx-acc)!important;background-image:none!important;color:var(--gx-acc-ink)!important;border-color:var(--gx-acc)!important;box-shadow:0 8px 24px rgba(var(--gx-acc-rgb),.38)!important}\nhtml.gx-acc .btn-launch i,html.gx-acc .btn-launch span,html.gx-acc .gxg-unlock span{color:var(--gx-acc-ink)!important}\nhtml.gx-acc .input-box:focus-within,html.gx-acc .search input:focus,html.gx-acc .gxg-in:focus-within{border-color:var(--gx-acc)!important;box-shadow:0 0 0 4px rgba(var(--gx-acc-rgb),.18)!important}\nhtml.gx-acc .input-box:focus-within i{color:var(--gx-acc)!important}\nhtml.gx-acc .cg-card,html.gx-acc .modal-card{border-color:rgba(var(--gx-acc-rgb),.55)!important;box-shadow:0 28px 70px rgba(0,0,0,.55),0 0 38px rgba(var(--gx-acc-rgb),.22)!important}\nhtml.gx-acc .cg-ring,html.gx-acc .cg-crown{border-color:rgba(var(--gx-acc-rgb),.6)!important}\nhtml.gx-acc .cg-bar i{background:var(--gx-acc)!important}\nhtml.gx-acc .cg-item{border-color:rgba(var(--gx-acc-rgb),.35)!important}\nhtml.gx-acc .cat-card,html.gx-acc .card,html.gx-acc .info-card,html.gx-acc .subcat-card,html.gx-acc .gaming-card{border-color:rgba(var(--gx-acc-rgb),.45)!important}\nhtml.gx-acc ::-webkit-scrollbar-thumb{background:var(--gx-acc)!important}\nhtml.gx-acc ::selection{background:var(--gx-acc);color:var(--gx-acc-ink)}\nhtml.gx-acc input,html.gx-acc textarea{caret-color:var(--gx-acc)}";(document.head||document.documentElement).appendChild(st)}
+    }
+  }catch(e){}
   try{if(ROLE!=='admin'&&window.AndroidBridge&&typeof window.AndroidBridge.setUiTheme==='function')window.AndroidBridge.setUiTheme(cm?(P.light?'light':'dark'):cfg.mode)}catch(e){}
   try{cfApply()}catch(e){}
   var dk=l.length>0,m=document.querySelector('meta[name="theme-color"]');
@@ -1207,7 +1227,7 @@ function live(){
         if(k==='wx'){var n2=Object.assign({},cfg);n2.wx=Object.assign({},cfg.wx);if(ps.length>1)n2.wx[ps[1]]=d;else if(d&&typeof d==='object')n2.wx=d;apply(n2);if(ROLE==='admin')syncSheet()}
         else if(k==='ci'){var n4=Object.assign({},cfg);n4.ci=JSON.parse(JSON.stringify(cfg.ci));if(ps.length===1){if(d&&typeof d==='object')n4.ci=d}else if(ps.length===2){n4.ci[ps[1]]=d}else{n4.ci[ps[1]]=Object.assign({},n4.ci[ps[1]]);n4.ci[ps[1]][ps[2]]=d}apply(n4);if(ROLE==='admin')syncSheet()}
         else if(k==='pg'){var n3=Object.assign({},cfg);n3.pg=Object.assign({},cfg.pg);if(ps.length>1)n3.pg[ps[1]]=d;else if(d&&typeof d==='object')n3.pg=d;apply(n3);if(ROLE==='admin')syncSheet()}
-        else if(OPT[k]||k==='ccolor'){var n=Object.assign({},cfg);n[k]=d;apply(n);if(ROLE==='admin')syncSheet()}}
+        else if(OPT[k]||k==='ccolor'||k==='acc'){var n=Object.assign({},cfg);n[k]=d;apply(n);if(ROLE==='admin')syncSheet()}}
     }catch(x){}};
     es.addEventListener('put',function(e){h(e,false)});es.addEventListener('patch',function(e){h(e,true)});
   }catch(e){}
@@ -1427,7 +1447,7 @@ function thumbOf(s){
 function curLabel(s){
   var i;
   if(s.ci){var nc=CIK.filter(function(k){var x=sel.ci[k];return x.m!=='default'||x.f!=='default'||x.c!=='auto'}).length;return nc?nc+' custom':'Default'}
-  if(s.color)return sel.mode==='custom'?sel.ccolor.toUpperCase():'Not set';
+  if(s.color)return curCol()?curCol().toUpperCase():'Default';
   if(s.wx)return sel.wx.on==='on'?'On':'Off';
   if(s.snd)return SNDM[sel[s.snd]][0];
   if(s.k==='mode'&&sel.mode==='custom')return 'Custom';
@@ -1471,12 +1491,15 @@ function rSnd(s){
   });
   return h+'<div id="gxMsg" class="s-msg"></div>';
 }
+var THBG={light:'#ffffff',dark:'#14141a',auto:'#ffffff',amoled:'#000000',gold:'#0b0906',glass:'#101018',neon:'#0a0a14'};
+function curCol(){return sel.mode==='custom'?sel.ccolor:(sel.acc||'')}
 function rColor(s){
   var h=rHead(s);
-  h+='<div class="m-cp"><label class="m-pick"><input type="color" id="gxCol" value="'+sel.ccolor+'" aria-label="Pick color"><span>Pick a color</span></label><input type="text" id="gxHex" maxlength="7" placeholder="#2b7de9" spellcheck="false" autocapitalize="off" autocomplete="off"></div>';
+  h+='<div class="m-cp"><label class="m-pick"><input type="color" id="gxCol" value="'+(curCol()||'#2b7de9')+'" aria-label="Pick color"><span>Pick a color</span></label><input type="text" id="gxHex" maxlength="7" placeholder="#2b7de9" spellcheck="false" autocapitalize="off" autocomplete="off"></div>';
+  h+='<button type="button" class="m-reset" data-accreset="1" style="margin:0 0 10px;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:800 11px/1 inherit;letter-spacing:1.2px;cursor:pointer">RESET COLOUR</button>';
   h+='<div class="m-swg">'+SWATCH.map(function(c){return '<button type="button" class="m-c" data-col="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>'}).join('')+'</div>';
   h+='<div id="gxPrev"><div class="pv-card"><b>Sample Card</b><span>Text looks like this</span></div><div class="pv-btn">Button</div></div><div id="gxRatio"></div>';
-  h+='<p class="m-note"><b>Background, cards, borders and buttons follow your color.</b><span class="bn">লেখা নিজে নিজে সাদা বা কালো হবে, যাতে রঙের সাথে মিশে না যায়।</span></p>';
+  h+='<p class="m-note"><b>Theme stays the same. Only buttons, borders and glow take your colour.</b><span class="bn">থিম যেমন আছে তেমনই থাকবে, শুধু বাটন, বর্ডার আর গ্লো-র রং বদলাবে। পুরো থিম রঙে বদলাতে Mode থেকে Custom বাছুন।</span></p>';
   return h+'<div id="gxMsg" class="s-msg"></div>';
 }
 function pgRow(k){return '<div class="s-pg" data-pgr="'+k+'"><span>SHOW ON <em>কোন পেজে চলবে</em></span><button type="button" data-pg="'+k+'" data-pp="home"><i></i>Home</button><button type="button" data-pg="'+k+'" data-pp="login"><i></i>Login</button></div>'}
@@ -1547,19 +1570,21 @@ function syncSheet(){if(!sheet)return;sel=clean(cfg);paint()}
 function setHtml(el,h){if(el.__h!==h){el.innerHTML=h;el.__h=h}}
 function paintColor(){
   var inp=document.getElementById('gxCol');if(!inp)return;
-  var c=sel.ccolor,P=pal(c),hx_=document.getElementById('gxHex');
+  var cm=sel.mode==='custom',c=curCol()||'#2b7de9',hx_=document.getElementById('gxHex');
+  var P=pal(cm?sel.ccolor:(THBG[sel.mode]||'#ffffff'));
+  var ac=cm?P.ac:hx(c);
   if(inp.value!==c)inp.value=c;
-  if(hx_&&document.activeElement!==hx_)hx_.value=c;
+  if(hx_&&document.activeElement!==hx_)hx_.value=curCol();
   var pv=document.getElementById('gxPrev');
   if(pv){
     pv.style.background=rs(P.bg);pv.style.borderColor=rs(P.ln);
     var cd=pv.querySelector('.pv-card'),bt=pv.querySelector('.pv-btn');
-    cd.style.background=rs(P.s1);cd.style.borderColor=rs(P.ln);cd.style.color=rs(P.t1);cd.querySelector('span').style.color=rs(P.t2);
-    bt.style.background=rs(P.ac);bt.style.color=rs(cr(P.ac,{r:11,g:11,b:15})>=cr(P.ac,{r:255,g:255,b:255})?{r:11,g:11,b:15}:{r:255,g:255,b:255});
+    cd.style.background=rs(P.s1);cd.style.borderColor=cm?rs(P.ln):rs(ac);cd.style.color=rs(P.t1);cd.querySelector('span').style.color=rs(P.t2);
+    bt.style.background=rs(ac);bt.style.color=rs(cr(ac,{r:11,g:11,b:15})>=cr(ac,{r:255,g:255,b:255})?{r:11,g:11,b:15}:{r:255,g:255,b:255});
   }
   var r=document.getElementById('gxRatio');
   if(r)r.innerHTML=ico('check',14,3)+'<span>Text stays readable ('+P.ratio.toFixed(1)+' : 1)</span>';
-  [].forEach.call(sheet.querySelectorAll('.m-c'),function(b){b.classList.toggle('on',sel.mode==='custom'&&b.dataset.col===c)});
+  [].forEach.call(sheet.querySelectorAll('.m-c'),function(b){b.classList.toggle('on',!!curCol()&&b.dataset.col===curCol())});
 }
 function paint(){
   [].forEach.call(sheet.querySelectorAll('.s-opt,.s-chip'),function(b){b.classList.toggle('on',sel[b.dataset.k]===b.dataset.v)});
@@ -1592,7 +1617,7 @@ function buildAdmin(){
         .catch(function(){say('Not saved — check internet or database rules','হয়নি। ইন্টারনেট বা ডাটাবেস রুল চেক করুন।')});
     },300);
   }
-  function setColor(c){c=String(c).toLowerCase();if(!/^#[0-9a-f]{6}$/.test(c))return;sel.ccolor=c;sel.mode='custom';commit()}
+  function setColor(c){c=String(c).toLowerCase();if(!/^#[0-9a-f]{6}$/.test(c))return;if(sel.mode==='custom')sel.ccolor=c;else sel.acc=c;commit()}
   function wxSet(fn){sel.wx=Object.assign({},sel.wx);fn(sel.wx);commit()}
   function ciSet(fn){sel.ci=JSON.parse(JSON.stringify(sel.ci));fn(sel.ci[ciSel]);commit()}
   function hear(id){unlock();playSnd(id)}
@@ -1616,6 +1641,7 @@ function buildAdmin(){
     }
     if((b=t.closest('.s-chip'))){sel[b.dataset.k]=b.dataset.v;commit();hear(sel.sndBtn);return}
     if((b=t.closest('.s-opt'))){sel[b.dataset.k]=b.dataset.v;commit();if(b.dataset.k==='sound'&&b.dataset.v==='on')hear(sel.sndBtn);return}
+    if((b=t.closest('[data-accreset]'))){if(sel.mode!=='custom')sel.acc='';else sel.ccolor='#2b7de9';commit();return}
     if((b=t.closest('.m-c'))){setColor(b.dataset.col);return}
     if((b=t.closest('[data-cik]'))){ciSel=b.dataset.cik;paintCi();return}
     if((b=t.closest('[data-cim]'))){var cm=b.dataset.cim;ciSet(function(c){c.m=cm});return}
@@ -2337,6 +2363,8 @@ html.gx-low #gxSheet .pv .fl:nth-child(n+8),html.gx-low #gxSheet .pv .st:nth-chi
 .pill.cat-skin-free{background:#e6f0ff;color:#2b7de9;border-color:#b3d0ff}
 .pill.cat-skin-premium{background:#fff8e6;color:#b58600;border-color:#f5d76e}
 </style>
+
+<style id="gx-download-center-admin-css">#downloadCenterAdminPanel .check{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;padding:10px;border:1px solid #333;border-radius:10px}#downloadCenterAdminPanel .check input{width:17px;height:17px}#dcItems{display:grid;gap:9px;margin-top:14px}#dcItems .dc-admin-row{border:1px solid #39343f;border-radius:12px;padding:12px;background:#17171c;color:#f5f5f5;display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px}#dcItems img{width:58px;height:58px;object-fit:cover;border-radius:9px;background:#29252f}#dcItems .dc-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}#dcItems .dc-actions button{padding:7px 10px;font-size:10px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -2677,7 +2705,34 @@ html.gx-low #gxSheet .pv .fl:nth-child(n+8),html.gx-low #gxSheet .pv .st:nth-chi
       </div>
       <div class="field" style="margin-top:16px"><label>Search user</label><input id="puSearch" type="search" placeholder="Name, phone or Device ID..." autocomplete="off"><div class="hint">নাম, ফোন নম্বর বা Device ID দিয়ে খুঁজুন।</div></div>
       <div class="field"><label>Filter by Premium Category</label><select id="puCategoryFilter"><option value="__ALL__">All Premium Categories</option></select><div class="hint">একটি Category নির্বাচন করলে শুধু সেই Category-এর লাইসেন্সধারী ইউজারদের দেখাবে।</div></div>
+      <div class="actions" style="flex-wrap:wrap;gap:8px;margin:10px 0 12px">
+        <button id="puRefreshBtn" class="btn secondary" type="button">↻ REFRESH PREMIUM</button>
+        <button id="puDeleteExpiredBtn" class="btn danger" type="button">🗑 DELETE ALL EXPIRED PREMIUM</button>
+        <span class="hint" id="puExpiredHint">মেয়াদ শেষ হওয়া premium user একসাথে মুছে ফেলুন</span>
+      </div>
       <div id="puList" class="pu-list"><div class="notice">Loading premium users…</div></div>
+    </section>
+
+    <section class="card-panel" id="freeUsersPanel">
+      <h2>Free Users</h2><p class="sub">Free Firebase is managed separately. Premium users and Premium Firebase are not changed.</p>
+      <div id="freeAdminAuth" style="max-width:460px;padding:16px;border:1px solid #e6e6ec;border-radius:14px;background:#fafafa">
+        <b style="display:block;margin-bottom:8px">Free Admin Authentication</b>
+        <div class="field"><label>Admin Email</label><input id="freeAdminEmail" type="email" autocomplete="username" value="admin78@gmail.com"></div>
+        <div class="field"><label>Admin Password</label><input id="freeAdminPassword" type="password" autocomplete="current-password" placeholder="Firebase Authentication password"></div>
+        <div class="actions"><button id="freeAdminLogin" class="btn primary" type="button">SIGN IN TO FREE FIREBASE</button></div>
+        <div class="notice" id="freeAdminAuthMsg">Sign in with the Free Firebase administrator account.</div>
+      </div>
+      <div id="freeAdminControls" style="display:none">
+        <div class="actions" style="justify-content:space-between"><span class="hint" id="freeAdminSignedIn">Authenticated</span><button id="freeAdminLogout" class="btn secondary" type="button">SIGN OUT</button></div>
+        <div class="field"><label>Search Free User</label><input id="freeUserSearch" type="search" placeholder="Key, Device ID or device name..."></div>
+        <div class="actions" style="flex-wrap:wrap;gap:8px">
+          <button id="freeUsersRefresh" class="btn secondary" type="button">↻ REFRESH</button>
+          <button id="freeDeleteExpired" class="btn danger" type="button">🗑 DELETE ALL EXPIRED</button>
+          <button id="freeDeleteInactive" class="btn danger" type="button">🗑 DELETE UNUSED + REVOKED</button>
+          <span class="hint" id="freeUsersCount">Loading…</span>
+        </div>
+        <div id="freeUsersList" class="pu-list"><div class="notice">Sign in to load Free users.</div></div>
+      </div>
     </section>
 
     <section class="card-panel">
@@ -2713,6 +2768,22 @@ html.gx-low #gxSheet .pv .fl:nth-child(n+8),html.gx-low #gxSheet .pv .st:nth-chi
       <div class="actions"><button id="setSaveBtn" class="btn gold" type="button">SAVE SETTINGS</button></div>
       <div id="setMsg" class="notice">Ready.</div>
     </section>
+
+    <section class="card-panel" id="accountChangingPanel">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11l-3-3m0 0l-3 3m3-3v8"/></svg> Account Changing</h2>
+      <p class="sub">ক্যাটাগরি এক্সপায়ার হলে কোন কোন প্রোডাক্ট অটো ডিএক্টিভেট হবে সেটা এখানে বেছে নাও। টিক দেওয়া প্রোডাক্টগুলোই শুধু Expiry / Account Sync-এ ডিএক্টিভেট হবে। টিক না দিলে সেই ক্যাটাগরির কোনো প্রোডাক্ট অটো ডিএক্টিভেট হবে না।</p>
+      <div id="acLoading" class="notice">Loading categories &amp; products…</div>
+      <div id="acContent" style="display:none">
+        <div id="acCategoryList" style="display:grid;gap:16px"></div>
+        <div class="actions" style="margin-top:18px">
+          <button id="acSaveBtn" class="btn primary" type="button">SAVE ACCOUNT CHANGING</button>
+          <button id="acSelectAllBtn" class="btn secondary" type="button">SELECT ALL</button>
+          <button id="acClearAllBtn" class="btn secondary" type="button">CLEAR ALL</button>
+        </div>
+        <div id="acMsg" class="notice">Ready.</div>
+      </div>
+    </section>
+
     <section class="card-panel" id="socialMediaPanel">
       <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Social Media</h2>
       <p class="sub">YouTube, TikTok, Telegram আর যেকোনো সোশ্যাল মিডিয়ার লিংক এখানে। User Panel এ auto show হবে।</p>
@@ -2732,8 +2803,8 @@ html.gx-low #gxSheet .pv .fl:nth-child(n+8),html.gx-low #gxSheet .pv .st:nth-chi
       <div id="socialMsg" class="notice">Ready.</div>
     </section>
     <section class="card-panel" id="apkStorePanel">
-      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/></svg> Use This APK</h2>
-      <p class="sub">User Panel-এর "USE THIS APK" স্টোর। এখানে যত ইচ্ছা অ্যাপ (নাম + লোগো + APK লিংক) যোগ করো। প্রতিটা অ্যাপে FREE / PREMIUM টিক দাও, আর PREMIUM হলে কোন প্রোডাক্ট কিনলে আনলক হবে সেটা বেছে নাও। শেষে SAVE APPS চাপো।</p>
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/></svg> GAME HUB</h2>
+      <p class="sub">User Panel-এর "GAME HUB" পেজ (অ্যাপ + গেম বুস্টার)। এখানে যত ইচ্ছা অ্যাপ/গেম (নাম + লোগো + APK লিংক) যোগ করো। গেম বুস্টারের জন্য PACKAGE NAME দাও (যেমন Free Fire MAX = com.dts.freefiremax)। প্যাকেজ নেম থাকলে অ্যাপ ইনস্টল থাকা অবস্থায় PLAY বাটন আসবে; Play Store থেকে নেওয়া গেমের জন্য APK লিংক ফাঁকা রাখা যাবে। প্রতিটা অ্যাপে FREE / PREMIUM টিক দাও, আর PREMIUM হলে কোন প্রোডাক্ট কিনলে আনলক হবে সেটা বেছে নাও। শেষে SAVE APPS চাপো।</p>
       <div id="appStoreList"></div>
       <button id="addAppStoreBtn" class="btn secondary" type="button" style="margin-top:4px">+ ADD APP</button>
       <div class="actions"><button id="apkSaveBtn" class="btn gold" type="button">SAVE APPS</button></div>
@@ -2767,16 +2838,8 @@ html.gx-low #gxSheet .pv .fl:nth-child(n+8),html.gx-low #gxSheet .pv .st:nth-chi
   <p class="po-foot"><span class="po-live"></span><span id="poSync">Connecting...</span> &middot; Online = app connected and heartbeat within 75 seconds. Auto-refresh every 5 seconds.</p>
 </section>
 <section class="card-panel" id="passwordGatePanel">
-  <h2><i class="fa-solid fa-key" style="color:#0b0b0f"></i> Password Gate</h2>
-  <p class="sub">একটা সিস্টেম পাসওয়ার্ড দিয়ে Free এবং/অথবা Skin Tool লক করুন। টিক দিলেই সেই সেকশনে Key পেজ আসবে। Firebase path: <code>access_gate</code></p>
-
-  <div class="section-head" style="margin-top:8px">
-    <span class="icon activate"><i class="fa-solid fa-lock"></i></span>
-    <span class="label">System Password</span>
-  </div>
-  <div class="field"><label>Password / Key * (একাধিক হলে কমা বা নতুন লাইনে আলাদা করো)</label>
-    <div style="display:flex;gap:8px"><input id="pgPass" placeholder="GHOSTX-2026" maxlength="300" autocomplete="off" style="flex:1"><button class="btn secondary small" type="button" id="pgGen">GENERATE</button></div>
-  </div>
+  <h2><i class="fa-solid fa-key" style="color:#0b0b0f"></i> Key Access Gate</h2>
+  <p class="sub">FREE ও SKIN TOOL-এর Key আলাদা HTML Generator Portal থেকে তৈরি হবে। এখানে কোনো Key বা Password তৈরি/সংরক্ষণ করা হবে না। এই সেটিংস শুধু GET KEY বাটনের বাহ্যিক Portal Link নিয়ন্ত্রণ করে। Firebase path: <code>access_gate</code></p>
 
   <div class="section-head" style="margin-top:14px">
     <span class="icon activate"><i class="fa-solid fa-check-double"></i></span>
@@ -2786,26 +2849,48 @@ html.gx-low #gxSheet .pv .fl:nth-child(n+8),html.gx-low #gxSheet .pv .st:nth-chi
     <label class="access-tick"><input type="checkbox" id="pgFreeOn"><span class="tk">&#10003;</span> FREE</label>
     <label class="access-tick"><input type="checkbox" id="pgOtherOn"><span class="tk">&#10003;</span> SKIN TOOL</label>
   </div>
-  <p class="sub" style="margin-top:-6px;font-size:12px">একটা বা দুইটাই টিক দিতে পারো। টিক না থাকলে সেই সেকশনে Key লাগবে না।</p>
+  <p class="sub" style="margin-top:-6px;font-size:12px">FREE ও SKIN TOOL — দুটিই নিজ নিজ Prefix-এর Key দিয়ে Unlock হবে। Admin Panel শুধু Portal Link সেট করবে।</p>
 
-  <div class="field"><label>Get Key link (ইউজার GET KEY চাপলে Chrome-এ এই লিংক খুলবে)</label>
-    <input id="pgLink" type="url" placeholder="https://example.com/your-key-page">
+  <div class="field"><label>External Key Generator Portal URL (GET KEY চাপলে Chrome-এ খুলবে)</label>
+    <input id="pgLink" type="url" placeholder="https://your-key-generator.example">
   </div>
   <div class="field"><label>How to get key — YouTube link (টিউটোরিয়াল)</label>
     <input id="pgHow" type="url" placeholder="https://youtu.be/xxxxxxxxxxx">
   </div>
-  <div class="field"><label>Key কতক্ষণ মনে রাখবে</label>
-    <select id="pgTtl">
-      <option value="0">পাসওয়ার্ড বদলানো পর্যন্ত</option>
-      <option value="1">১ ঘণ্টা</option>
-      <option value="6">৬ ঘণ্টা</option>
-      <option value="24">২৪ ঘণ্টা</option>
-      <option value="-1">প্রতিবার চাইবে</option>
-    </select>
-  </div>
 
-  <div class="actions"><button id="pgSaveBtn" class="btn gold" type="button">SAVE PASSWORD GATE</button></div>
-  <div id="pgMsg" class="notice">Ready. পাসওয়ার্ড বদলালে সব ইউজারকে নতুন করে Key দিতে হবে।</div>
+  <div class="actions"><button id="pgSaveBtn" class="btn gold" type="button">SAVE KEY ACCESS SETTINGS</button></div>
+  <div id="pgMsg" class="notice">Ready. GET KEY চাপলে Admin Panel-এ সেট করা আলাদা Generator Portal বাহ্যিক Browser-এ খুলবে। Key তৈরি হবে শুধু ওই Portal থেকে।</div>
+</section>
+
+
+<section class="section" id="gxProductReportsSection">
+  <div class="section-head"><span class="icon"><i class="fa-solid fa-flag"></i></span><h2>PRODUCT REPORTS</h2><span class="badge">USER FEEDBACK</span></div>
+  <p class="hint">ইউজারদের পাঠানো Product সমস্যা এখানে দেখা যাবে। Resolve করলে রিপোর্টের Status আপডেট হবে।</p>
+  <div class="actions"><button id="gxReportsRefresh" class="btn gold" type="button" onclick="gxLoadProductReports()">REFRESH REPORTS</button></div>
+  <div id="gxProductReportsList"><div class="notice">Click refresh to load reports.</div></div>
+</section>
+<style>
+.gx-report-card{border:1px solid #dedee5;border-radius:12px;padding:13px;margin:10px 0;background:#fff;color:#17171d}
+.gx-report-card b{display:block;font-size:13px;margin-bottom:5px}.gx-report-card p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0;color:#555}
+.gx-report-meta{font-size:10px;color:#777;margin-top:7px}.gx-report-card button{border:0;border-radius:8px;background:#16834b;color:white;padding:8px 11px;font-weight:800;font-size:10px;margin-top:9px}
+.gx-report-card.resolved{opacity:.65}
+</style>
+
+
+<section class="card-panel" id="downloadCenterAdminPanel">
+ <h2><i class="fa-solid fa-cloud-arrow-down"></i> Download Center</h2>
+ <p class="sub">Manage Gun and Character collections shown in the user app header Download Center.</p>
+ <input type="hidden" id="dcEditId">
+ <div class="two"><div class="field"><label>Product Name *</label><input id="dcName" maxlength="90" placeholder="Gun Resource Pack"></div><div class="field"><label>Collection *</label><select id="dcCategory"><option value="gun">Gun Collection</option><option value="character">Character Collection</option></select></div></div>
+ <div class="field"><label>Description</label><textarea id="dcDescription" rows="2" placeholder="Describe this resource pack"></textarea></div>
+ <div class="two"><div class="field"><label>Product Image URL</label><input id="dcImage" type="url" placeholder="https://example.com/cover.jpg"></div><div class="field"><label>Download URL * (HTTPS)</label><input id="dcUrl" type="url" placeholder="https://example.com/resource.zip"></div></div>
+ <div class="two"><div class="field"><label>File Name *</label><input id="dcFileName" placeholder="gun-resource.zip"></div><div class="field"><label>File Type</label><select id="dcFileType"><option value="zip">ZIP Archive</option><option value="file">Single File</option></select></div></div>
+ <div class="two"><div class="field"><label>Target Path *</label><input id="dcPath" placeholder="Android/data/.../files"></div><div class="field"><label>Version</label><input id="dcVersion" placeholder="v1.0"></div></div>
+ <div class="two"><div class="field"><label>File Size (display)</label><input id="dcSize" placeholder="250 MB"></div><div class="field"><label>Sort Order</label><input id="dcSort" type="number" value="0"></div></div>
+ <div class="two"><label class="check"><input id="dcActive" type="checkbox" checked> Published / Active</label><label class="check"><input id="dcFeatured" type="checkbox"> Featured</label></div>
+ <div class="actions"><button class="btn primary" id="dcSave" type="button">SAVE COLLECTION</button><button class="btn secondary" id="dcReset" type="button">CLEAR FORM</button><button class="btn secondary" id="dcRefresh" type="button">REFRESH</button></div>
+ <div class="notice" id="dcMsg">Create and manage Download Center collections here.</div>
+ <div id="dcItems" class="products"><div class="notice">Loading collections…</div></div>
 </section>
 
 <div class="foot">GHOST X PANEL · HOME ADMIN</div>
@@ -3121,7 +3206,7 @@ html.gx-low #gxSheet .pv .fl:nth-child(n+8),html.gx-low #gxSheet .pv .st:nth-chi
   'create product':'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8"/><path d="M8 12h8"/>',
   'product library':'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
   'premium users':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
-  'use this apk':'<path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>',
+  'game hub':'<path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>',
   'social media':'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98"/><path d="M15.41 6.51l-6.82 3.98"/>',
   'settings':'<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>',
   'maintenance & update':'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
@@ -3343,9 +3428,11 @@ var PERSONAL_PUSH_PATH = "/personal_push";
 var PERSONAL_DELETE_PATH = "/personal_delete";
 var PREMIUM_USERS_PATH = "/premium_users";
 var SETTINGS_PATH = "/settings";
+var ACCOUNT_CHANGING_PATH = "/account_changing";
 
 var currentProducts = {};
 var currentSubcats = {};
+var currentAccountChanging = {};
 var currentCat = "All";
 var moverProducts = [];
 var moverDragIndex = -1;
@@ -3498,8 +3585,11 @@ function normalizeProduct(p, id){
     deletePath: safeText(p.deletePath || p.delete_path || ""),
     deleteNames: safeText(p.deleteNames || p.delete_names || ""),
     description: safeText(p.description || p.details),
+    groupId: safeText(p.groupId || ""),
     isActive: (p.isActive !== undefined) ? !!p.isActive : (p.active !== undefined ? !!p.active : String(p.status || "active").toLowerCase() !== "inactive"),
     createdAt: p.createdAt || null,
+    versionHistory: Array.isArray(p.versionHistory) ? p.versionHistory.slice(-20) : [],
+    imageVersion: Number.isFinite(Number(p.imageVersion)) ? Number(p.imageVersion) : 0,
     order: (p.order !== undefined && p.order !== null && p.order !== "" && Number.isFinite(Number(p.order))) ? Number(p.order) : null
   };
 }
@@ -3570,6 +3660,8 @@ function renderProducts(){
     pill.className = p.isActive ? catPillClass(p.category) : "pill off";
     pill.textContent = p.isActive ? (p.category === "Other" ? "SKIN TOOL" : p.category.toUpperCase()) : "DISABLED";
     head.appendChild(title); head.appendChild(pill);
+    var placeBox = document.createElement("div"); placeBox.className = "placebadges";
+    placementLabels(p).forEach(function(t){ var b = document.createElement("span"); b.className = "pbadge" + (t.cls ? " " + t.cls : ""); b.textContent = t.text; placeBox.appendChild(b); });
     var meta = document.createElement("div"); meta.className = "meta";
     var deleteCount = p.deleteNames ? p.deleteNames.split("\n").filter(function(x){ return x.trim(); }).length : 0;
     var subcatLine = p.subCategory ? '<div>📂 Category: <b>' + p.subCategory + '</b></div>' : '';
@@ -3585,8 +3677,11 @@ function renderProducts(){
     var del = document.createElement("button");
     del.className = "btn danger small"; del.type = "button"; del.textContent = "DELETE";
     del.onclick = function(){ deleteProduct(p); };
-    actions.appendChild(edit); actions.appendChild(toggle); actions.appendChild(del);
-    body.appendChild(head); body.appendChild(meta); body.appendChild(actions);
+    var cp = document.createElement("button");
+    cp.className = "btn secondary small"; cp.type = "button"; cp.textContent = "COPY";
+    cp.onclick = function(){ openCopyModal(p); };
+    actions.appendChild(edit); actions.appendChild(cp); actions.appendChild(toggle); actions.appendChild(del);
+    body.appendChild(head); body.appendChild(placeBox); body.appendChild(meta); body.appendChild(actions);
     card.appendChild(img); card.appendChild(body);
     root.appendChild(card);
   });
@@ -3969,6 +4064,23 @@ function productPayload(){
     updatedAt: Date.now()
   };
 }
+
+function gxLoadProductReports(){
+  var box=$("gxProductReportsList"),btn=$("gxReportsRefresh");
+  if(btn)btn.disabled=true;
+  dbRequest("/productReports","GET",null).then(function(raw){
+    var rows=[];
+    if(raw&&typeof raw==="object")Object.keys(raw).forEach(function(id){var r=raw[id]||{};rows.push({id:id,data:r})});
+    rows.sort(function(a,b){return Number(b.data.createdAt||0)-Number(a.data.createdAt||0)});
+    if(!rows.length){box.innerHTML='<div class="notice">No product reports yet.</div>';return}
+    box.innerHTML=rows.map(function(x){var r=x.data,done=String(r.status||"new")==="resolved";return '<article class="gx-report-card '+(done?'resolved':'')+'"><b>'+esc(r.productName||"Product")+' · '+(done?'RESOLVED':'NEW')+'</b><p>'+esc(r.reason||"No details")+'</p><div class="gx-report-meta">Device: '+esc(r.deviceId||"Unknown")+' · '+esc(r.createdAt?new Date(Number(r.createdAt)).toLocaleString():"Unknown date")+'</div>'+(done?'':'<button type="button" data-gx-resolve="'+esc(x.id)+'">MARK RESOLVED</button>')+'</article>'}).join('');
+    var actions=box.querySelectorAll('[data-gx-resolve]');for(var i=0;i<actions.length;i++)actions[i].addEventListener('click',function(){gxResolveProductReport(this.getAttribute('data-gx-resolve'))});
+  }).catch(function(e){box.innerHTML='<div class="notice error">Could not load reports: '+esc(e.message||"Error")+'</div>'}).then(function(){if(btn)btn.disabled=false});
+}
+function gxResolveProductReport(id){
+  dbRequest("/productReports/"+encodeURIComponent(id),"PATCH",{status:"resolved",resolvedAt:Date.now()}).then(function(){gxLoadProductReports()}).catch(function(e){alert("Could not update report: "+(e.message||"Error"))});
+}
+
 function saveProduct(){
   var btn = $("saveBtn"); btn.disabled = true;
   var payload;
@@ -3976,8 +4088,31 @@ function saveProduct(){
   catch(e){ message("formMsg", e.message, "err"); btn.disabled = false; return; }
   var id = $("editId").value;
   var promise;
-  if (id) promise = dbRequest(PRODUCTS_PATH + "/" + encodeURIComponent(id), "PATCH", payload);
-  else { payload.createdAt = Date.now(); promise = dbRequest(PRODUCTS_PATH, "POST", payload); }
+  if (id) {
+    var previous = currentProducts[id] || {};
+    var now = Date.now();
+    var history = Array.isArray(previous.versionHistory) ? previous.versionHistory.slice(-19) : [];
+    var changed = [];
+    if (String(previous.name || "") !== String(payload.name || "")) changed.push("Name");
+    if (String(previous.description || "") !== String(payload.description || "")) changed.push("Description");
+    if (String(previous.downloadUrl || "") !== String(payload.downloadUrl || "")) changed.push("Download link");
+    if (String(previous.imageUrl || "") !== String(payload.imageUrl || "")) changed.push("Image");
+    if (String(previous.category || "") !== String(payload.category || "")) changed.push("Category");
+    var imageVersion = Number(previous.imageVersion || 0);
+    if (String(previous.imageUrl || "") !== String(payload.imageUrl || "")) imageVersion++;
+    if (changed.length) {
+      var versionNo = history.length ? (Number(String(history[history.length-1].version || "").replace(/[^0-9.]/g,"")) || history.length) + 1 : 2;
+      history.push({version:"v"+versionNo, summary:changed.join(" · ")+" updated", updatedAt:now, dateText:new Date(now).toLocaleString()});
+    }
+    payload.versionHistory = history;
+    payload.imageVersion = imageVersion;
+    promise = dbRequest(PRODUCTS_PATH + "/" + encodeURIComponent(id), "PATCH", payload).then(function(){ return syncSiblings(id, payload); });
+  } else {
+    payload.createdAt = Date.now();
+    payload.versionHistory = [{version:"v1",summary:"Product published",updatedAt:payload.createdAt,dateText:new Date(payload.createdAt).toLocaleString()}];
+    payload.imageVersion = 1;
+    promise = dbRequest(PRODUCTS_PATH, "POST", payload);
+  }
   promise.then(function(){ message("formMsg", id ? "Product updated." : "Product created.", "ok"); clearForm(); loadProducts(); })
     .catch(function(e){ message("formMsg", e.message, "err"); })
     .then(function(){ btn.disabled = false; });
@@ -3997,6 +4132,114 @@ function toggleProductMaintenance(p){
     })
     .catch(function(e){ message("formMsg", "Maintenance update failed: " + e.message, "err"); });
 }
+/* ── Multi-placement: one product, many places (COPY) ───────────────────────
+   COPY makes a linked duplicate (same groupId) in another place — Free / a Premium
+   category / Skin Tool. The product card shows every place it lives in. Editing one
+   copy updates the shared fields (name, image, files, links) of all linked copies. */
+var COPY_SHARED_KEYS = ["name","title","imageUrl","downloadUrl","fileName","fileEntries","fileType","backupEnabled","archive","targetPath","deletePath","deactivateEntries","deactivateType","deactivateFileUrl","deactivateFileEntries","deleteNames","description"];
+var copySource = null;
+function placementOf(p){
+  if (p.category === "Free") return { key: "Free", text: "FREE", cls: "free" };
+  if (p.category === "Other"){
+    var prem = p.skinAccess === "premium";
+    var sub = prem ? (p.subCategory || findSubcatNameById(p.subCategoryId)) : "";
+    return { key: "Other|" + (prem ? "premium" : "free") + "|" + (p.subCategoryId || sub), text: "SKIN TOOL · " + (prem ? "PREMIUM" + (sub ? " · " + sub : "") : "FREE"), cls: prem ? "premium" : "free" };
+  }
+  var name = p.subCategory || findSubcatNameById(p.subCategoryId) || "";
+  return { key: "Premium|" + (p.subCategoryId || name), text: "PREMIUM" + (name ? " · " + name : ""), cls: "premium" };
+}
+function groupMembers(p){
+  if (!p.groupId) return [p];
+  return Object.keys(currentProducts).map(function(k){ return currentProducts[k]; }).filter(function(x){ return x.groupId === p.groupId; });
+}
+function placementLabels(p){
+  var seen = {}, out = [];
+  groupMembers(p).forEach(function(m){
+    var pl = placementOf(m);
+    if (seen[pl.key]) return; seen[pl.key] = 1;
+    out.push({ text: pl.text, cls: pl.cls + (m.id === p.id ? " here" : "") });
+  });
+  return out;
+}
+function syncSiblings(id, payload){
+  var me = currentProducts[id];
+  if (!me || !me.groupId || payload.deliveryMode !== "file") return Promise.resolve();
+  var patch = { updatedAt: Date.now() };
+  COPY_SHARED_KEYS.forEach(function(k){ patch[k] = payload[k]; });
+  var jobs = groupMembers(me).filter(function(m){ return m.id !== id && m.deliveryMode === "file"; }).map(function(m){
+    return dbRequest(PRODUCTS_PATH + "/" + encodeURIComponent(m.id), "PATCH", patch);
+  });
+  return Promise.all(jobs);
+}
+function ensureCopyModal(){
+  if ($("copyModal")) return;
+  var d = document.createElement("div");
+  d.className = "modal-bg"; d.id = "copyModal";
+  d.innerHTML = '<div class="modal-card"><button class="modal-close" type="button" id="copyClose">&times;</button>' +
+    '<h3>COPY PRODUCT</h3><p class="msub" id="copyFor"></p>' +
+    '<div class="field"><label>কোন জায়গায় দিবে?</label><select id="copyTarget"><option value="Free">FREE</option><option value="Premium">PREMIUM (ক্যাটাগরি সহ)</option><option value="OtherFree">SKIN TOOL · FREE</option><option value="OtherPremium">SKIN TOOL · PREMIUM</option></select></div>' +
+    '<div class="field" id="copySubField" style="display:none"><label>Premium ক্যাটাগরি</label><select id="copySub"></select></div>' +
+    '<div class="actions"><button class="btn gold" type="button" id="copyGo">COPY</button></div>' +
+    '<div id="copyMsg" class="notice" style="margin-top:10px">একই প্রোডাক্ট নতুন জায়গায় যাবে। পরে এডিট করলে সব কপিতে নাম/ফাইল/লিংক একসাথে বদলাবে।</div></div>';
+  document.body.appendChild(d);
+  $("copyClose").onclick = closeCopyModal;
+  d.addEventListener("click", function(e){ if (e.target === d) closeCopyModal(); });
+  $("copyTarget").onchange = refreshCopySub;
+  $("copyGo").onclick = doCopy;
+}
+function closeCopyModal(){ var m = $("copyModal"); if (m) m.classList.remove("show"); copySource = null; }
+function refreshCopySub(){
+  var t = $("copyTarget").value, needs = t === "Premium" || t === "OtherPremium";
+  $("copySubField").style.display = needs ? "block" : "none";
+  if (!needs) return;
+  var sel = $("copySub"); sel.innerHTML = "";
+  var ids = Object.keys(currentSubcats || {}).filter(function(k){ return !((currentSubcats || {})[k] || {}).deletedAt && ((currentSubcats[k] || {}).name); });
+  ids.sort(function(a,b){ return ((currentSubcats[a]||{}).order||0) - ((currentSubcats[b]||{}).order||0); });
+  if (!ids.length){ var o = document.createElement("option"); o.value = ""; o.textContent = "(No Premium categories yet)"; sel.appendChild(o); return; }
+  ids.forEach(function(id){ var o = document.createElement("option"); o.value = id; o.textContent = currentSubcats[id].name; sel.appendChild(o); });
+}
+function openCopyModal(p){
+  ensureCopyModal(); copySource = p;
+  $("copyFor").textContent = (p.name || "(Unnamed)") + " · এখন আছে: " + placementLabels(p).map(function(x){ return x.text; }).join("  |  ");
+  $("copyTarget").value = p.category === "Free" ? "Premium" : "Free";
+  refreshCopySub();
+  message("copyMsg", "একই প্রোডাক্ট নতুন জায়গায় যাবে। পরে এডিট করলে সব কপিতে নাম/ফাইল/লিংক একসাথে বদলাবে।", "");
+  $("copyModal").classList.add("show");
+}
+function doCopy(){
+  var src = copySource; if (!src) return;
+  var t = $("copyTarget").value, cat, skin = "", subId = "", subName = "";
+  if (t === "Free") cat = "Free";
+  else if (t === "Premium") cat = "Premium";
+  else { cat = "Other"; skin = t === "OtherPremium" ? "premium" : "free"; }
+  if (cat !== "Free" && src.deliveryMode === "link") return message("copyMsg", "এটা LINK SYSTEM প্রোডাক্ট — শুধু FREE-তে থাকতে পারে।", "err");
+  if (t === "Premium" || t === "OtherPremium"){
+    subId = $("copySub").value;
+    if (!subId) return message("copyMsg", "একটা Premium ক্যাটাগরি সিলেক্ট করো।", "err");
+    subName = findSubcatNameById(subId);
+  }
+  var target = { category: cat, subCategory: subName, subCategoryId: subId, skinAccess: skin };
+  var key = placementOf(target.category === "Other" ? { category: "Other", skinAccess: skin, subCategory: subName, subCategoryId: subId } : { category: cat, subCategory: subName, subCategoryId: subId }).key;
+  var dup = groupMembers(src).some(function(m){ return placementOf(m).key === key; });
+  if (dup) return message("copyMsg", "এই প্রোডাক্ট ওই জায়গায় আগেই আছে।", "err");
+  var btn = $("copyGo"); btn.disabled = true;
+  var gid = src.groupId || ("g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  var now = Date.now();
+  var rec = {};
+  COPY_SHARED_KEYS.forEach(function(k){ rec[k] = src[k]; });
+  rec.category = cat; rec.subCategory = subName; rec.subCategoryId = subId; rec.skinAccess = skin;
+  rec.title = src.name; rec.archive = src.fileType === "zip";
+  rec.deliveryMode = "file"; rec.maintenance = !!src.maintenance;
+  rec.isActive = src.isActive; rec.active = src.isActive; rec.status = src.isActive ? "active" : "inactive";
+  rec.groupId = gid; rec.createdAt = now; rec.updatedAt = now;
+  var jobs = [];
+  if (!src.groupId) jobs.push(dbRequest(PRODUCTS_PATH + "/" + encodeURIComponent(src.id), "PATCH", { groupId: gid }));
+  Promise.all(jobs).then(function(){ return dbRequest(PRODUCTS_PATH, "POST", rec); })
+    .then(function(){ closeCopyModal(); message("formMsg", "Copied → " + placementOf(rec).text, "ok"); loadProducts(); })
+    .catch(function(e){ message("copyMsg", "Copy failed: " + e.message, "err"); })
+    .then(function(){ btn.disabled = false; });
+}
+
 function deleteProduct(p){
   gxHardDelete(PRODUCTS_PATH + "/" + encodeURIComponent(p.id))
     .then(function(){ message("formMsg", "Product deleted.", "ok"); loadProducts(); })
@@ -4019,8 +4262,202 @@ function loadSubcats(){
         });
       }
     })
-    .catch(function(e){ currentSubcats = {}; renderSubcats(); renderPuCatChecklist(); fillNoticeCategorySelect(); if ($("moverCategory")) { renderMoverSubcategories(); renderMoverProducts(); } });
+    .catch(function(e){ currentSubcats = {}; renderSubcats(); renderPuCatChecklist(); fillNoticeCategorySelect(); if ($("moverCategory")) { renderMoverSubcategories(); renderMoverProducts(); } try{ loadAccountChanging(); }catch(ex){} });
+  try{ loadAccountChanging(); }catch(ex){}
 }
+
+/* ── Account Changing: which products auto-deactivate when a category expires ── */
+function loadAccountChanging(){
+  var loading = $("acLoading"), content = $("acContent");
+  if (!loading || !content) return;
+  Promise.all([
+    dbRequest(ACCOUNT_CHANGING_PATH, "GET", null).catch(function(){ return null; }),
+    dbRequest(PRODUCTS_PATH, "GET", null).catch(function(){ return null; }),
+    dbRequest(SUBCATS_PATH, "GET", null).catch(function(){ return null; })
+  ]).then(function(res){
+    currentAccountChanging = (res[0] && typeof res[0] === "object") ? res[0] : {};
+    if (res[1] && typeof res[1] === "object") currentProducts = res[1];
+    if (res[2] && typeof res[2] === "object") currentSubcats = res[2];
+    renderAccountChanging();
+    loading.style.display = "none";
+    content.style.display = "block";
+  }).catch(function(e){
+    if (loading) loading.textContent = "Load failed: " + (e && e.message ? e.message : e);
+  });
+}
+
+function renderAccountChanging(){
+  var root = $("acCategoryList");
+  if (!root) return;
+  root.innerHTML = "";
+  var catIds = Object.keys(currentSubcats || {}).filter(function(k){
+    var sc = currentSubcats[k] || {};
+    return !sc.deletedAt && sc.active !== false;
+  });
+  catIds.sort(function(a,b){ return ((currentSubcats[a]||{}).order||0) - ((currentSubcats[b]||{}).order||0); });
+  if (!catIds.length){
+    root.innerHTML = '<div class="notice">কোনো Premium Category নেই। আগে Premium Categories সেকশনে ক্যাটাগরি বানাও।</div>';
+    return;
+  }
+  var products = Object.keys(currentProducts || {}).map(function(id){
+    var p = currentProducts[id] || {};
+    p.id = id;
+    return p;
+  }).filter(function(p){
+    var cat = String(p.category || p.type || "").toLowerCase();
+    return cat === "premium";
+  });
+
+  catIds.forEach(function(catId){
+    var sc = currentSubcats[catId] || {};
+    var catName = sc.name || catId;
+    var selected = {};
+    var cfg = currentAccountChanging[catId];
+    if (cfg && Array.isArray(cfg.productIds)) cfg.productIds.forEach(function(pid){ selected[String(pid)] = true; });
+    else if (cfg && typeof cfg === "object" && Array.isArray(cfg)) cfg.forEach(function(pid){ selected[String(pid)] = true; });
+
+    var matched = products.filter(function(p){
+      var sid = String(p.subCategoryId || p.sub_category_id || "");
+      var sname = String(p.subCategory || p.sub_category || "");
+      return sid === String(catId) || sname === String(catId) || sname === String(catName);
+    });
+
+    var card = document.createElement("div");
+    card.className = "card-panel";
+    card.style.padding = "14px";
+    card.style.border = "1.5px solid var(--rule)";
+    card.style.borderRadius = "14px";
+
+    var head = document.createElement("div");
+    head.style.display = "flex";
+    head.style.alignItems = "center";
+    head.style.justifyContent = "space-between";
+    head.style.marginBottom = "10px";
+    head.innerHTML = '<div><b style="font-size:15px">' + escapeHtml(catName) + '</b> <span class="pill" style="margin-left:6px">' + matched.length + ' products</span></div>';
+    var catBtns = document.createElement("div");
+    catBtns.style.display = "flex";
+    catBtns.style.gap = "6px";
+    var selBtn = document.createElement("button");
+    selBtn.type = "button"; selBtn.className = "btn secondary tiny"; selBtn.textContent = "Select all";
+    selBtn.onclick = function(){ card.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked = true; }); };
+    var clrBtn = document.createElement("button");
+    clrBtn.type = "button"; clrBtn.className = "btn secondary tiny"; clrBtn.textContent = "Clear";
+    clrBtn.onclick = function(){ card.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked = false; }); };
+    catBtns.appendChild(selBtn); catBtns.appendChild(clrBtn);
+    head.appendChild(catBtns);
+    card.appendChild(head);
+
+    if (!matched.length){
+      var empty = document.createElement("div");
+      empty.className = "notice";
+      empty.textContent = "এই ক্যাটাগরিতে কোনো Premium প্রোডাক্ট নেই।";
+      card.appendChild(empty);
+    } else {
+      var list = document.createElement("div");
+      list.style.display = "grid";
+      list.style.gap = "8px";
+      matched.forEach(function(p){
+        var pid = String(p.id || "");
+        var row = document.createElement("label");
+        row.style.display = "flex";
+        row.style.alignItems = "center";
+        row.style.gap = "10px";
+        row.style.padding = "10px 12px";
+        row.style.border = "1px solid var(--rule)";
+        row.style.borderRadius = "10px";
+        row.style.cursor = "pointer";
+        row.style.background = "var(--gx-s1, #fafafd)";
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.dataset.catId = catId;
+        cb.dataset.productId = pid;
+        cb.checked = !!selected[pid];
+        // Product logo / image
+        var logoWrap = document.createElement("div");
+        logoWrap.style.width = "36px";
+        logoWrap.style.height = "36px";
+        logoWrap.style.borderRadius = "10px";
+        logoWrap.style.overflow = "hidden";
+        logoWrap.style.flexShrink = "0";
+        logoWrap.style.background = "linear-gradient(135deg,#2a2a35,#1a1a22)";
+        logoWrap.style.display = "grid";
+        logoWrap.style.placeItems = "center";
+        var imgUrl = String(p.imageUrl || p.image || p.thumbnail || "").trim();
+        if (imgUrl && /^https?:\/\//i.test(imgUrl)) {
+          var img = document.createElement("img");
+          img.src = imgUrl;
+          img.alt = "";
+          img.style.width = "100%";
+          img.style.height = "100%";
+          img.style.objectFit = "cover";
+          img.onerror = function(){ logoWrap.innerHTML = '<span style="font-size:14px;opacity:.5">●</span>'; };
+          logoWrap.appendChild(img);
+        } else {
+          logoWrap.innerHTML = '<span style="font-size:14px;opacity:.5">●</span>';
+        }
+        var name = document.createElement("span");
+        name.style.fontWeight = "700";
+        name.style.flex = "1";
+        name.style.minWidth = "0";
+        name.style.overflow = "hidden";
+        name.style.textOverflow = "ellipsis";
+        name.style.whiteSpace = "nowrap";
+        name.textContent = p.name || p.title || pid;
+        var meta = document.createElement("span");
+        meta.style.fontSize = "11px";
+        meta.style.opacity = "0.7";
+        meta.style.flexShrink = "0";
+        meta.textContent = (String(p.deactivateType || "delete").toLowerCase() === "file" ? "FILE" : "DELETE");
+        row.appendChild(cb);
+        row.appendChild(logoWrap);
+        row.appendChild(name);
+        row.appendChild(meta);
+        list.appendChild(row);
+      });
+      card.appendChild(list);
+    }
+    root.appendChild(card);
+  });
+}
+
+function escapeHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+
+function saveAccountChanging(){
+  var msg = $("acMsg");
+  if (msg) msg.textContent = "Saving…";
+  var payload = {};
+  document.querySelectorAll("#acCategoryList input[type=checkbox]").forEach(function(cb){
+    var catId = cb.dataset.catId;
+    var pid = cb.dataset.productId;
+    if (!catId || !pid) return;
+    if (!payload[catId]) payload[catId] = { productIds: [] };
+    if (cb.checked) payload[catId].productIds.push(pid);
+  });
+  // Keep categories that had no products / no checkboxes so we don't wipe other data accidentally
+  Object.keys(currentAccountChanging || {}).forEach(function(k){
+    if (!payload[k]) payload[k] = currentAccountChanging[k];
+  });
+  dbRequest(ACCOUNT_CHANGING_PATH, "PUT", payload)
+    .then(function(){
+      currentAccountChanging = payload;
+      if (msg) { msg.textContent = "Saved successfully. Expiry sync will only deactivate the ticked products."; msg.className = "notice ok"; }
+    })
+    .catch(function(e){
+      if (msg) { msg.textContent = "Save failed: " + (e && e.message ? e.message : e); msg.className = "notice err"; }
+    });
+}
+
+function bindAccountChangingUI(){
+  var saveBtn = $("acSaveBtn"), selAll = $("acSelectAllBtn"), clrAll = $("acClearAllBtn");
+  if (saveBtn) saveBtn.onclick = function(){ saveAccountChanging(); };
+  if (selAll) selAll.onclick = function(){ document.querySelectorAll("#acCategoryList input[type=checkbox]").forEach(function(c){ c.checked = true; }); };
+  if (clrAll) clrAll.onclick = function(){ document.querySelectorAll("#acCategoryList input[type=checkbox]").forEach(function(c){ c.checked = false; }); };
+}
+
 function renderSubcats(){
   var root = $("scList");
   if (!root) return;
@@ -5498,6 +5935,46 @@ function deleteUser(id, u){
     .then(function(){ message("puMsg", "User deleted.", "ok"); loadPremiumUsers(); })
     .catch(function(e){ message("puMsg", "Delete failed: " + e.message, "err"); });
 }
+function isPremiumUserExpired(u){
+  if(!u || typeof u!=='object') return true;
+  if(u.banned) return false; /* keep banned for review unless bulk wants them — skip banned */
+  var now=Date.now();
+  var exp=Number(u.expiresAt)||0;
+  if(exp>0 && exp<=now) return true;
+  /* all category licenses expired? */
+  var lic=u.categoryLicenses||{};
+  var keys=Object.keys(lic);
+  if(keys.length){
+    var anyActive=keys.some(function(k){
+      var c=lic[k]||{};
+      var e=Number(c.expiresAt)||0;
+      return e>now || c.active===true && e>now;
+    });
+    if(!anyActive && exp<=now) return true;
+  }
+  return exp>0 && exp<=now;
+}
+function deleteAllExpiredPremium(){
+  var ids=Object.keys(currentPremiumUsers||{}).filter(function(id){
+    return isPremiumUserExpired(currentPremiumUsers[id]);
+  });
+  if(!ids.length){ message("puMsg", "কোনো EXPIRED premium user নেই।", "ok"); alert("কোনো EXPIRED premium user নেই।"); return; }
+  if(!confirm("EXPIRED premium user — মোট "+ids.length+" জন DELETE হবে।\nUndo করা যাবে না। চালিয়ে যাবেন?")) return;
+  message("puMsg", "Deleting "+ids.length+" expired users…", "ok");
+  var i=0;
+  function next(){
+    if(i>=ids.length){
+      message("puMsg", "Deleted "+ids.length+" expired premium users.", "ok");
+      loadPremiumUsers();
+      return;
+    }
+    var id=ids[i++];
+    gxHardDelete(PREMIUM_USERS_PATH + "/" + encodeURIComponent(id))
+      .then(next)
+      .catch(function(){ next(); });
+  }
+  next();
+}
 
 function openPersonalModal(id, u){
   personalTargetId = id;
@@ -5663,7 +6140,7 @@ window.gxRefreshAppCats = function(){
   var rows = document.querySelectorAll("#appStoreList .app-store-row");
   for (var i = 0; i < rows.length; i++) gxRenderAppCats(rows[i]);
 };
-function addAppStoreRow(name, icon, apkUrl, access){
+function addAppStoreRow(name, icon, apkUrl, access, pkg, booster){
   var acc = access && typeof access === "object" ? access : { free: true, premium: false, cats: [] };
   var row = document.createElement("div");
   row.className = "app-store-row";
@@ -5673,7 +6150,9 @@ function addAppStoreRow(name, icon, apkUrl, access){
     '<div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">' +
       '<input class="as-name" placeholder="App name (e.g. Ghost X Tool)" maxlength="60">' +
       '<input class="as-icon" type="url" placeholder="Logo/Icon image URL (https)">' +
-      '<input class="as-url" type="url" placeholder="APK download link (https://...apk)">' +
+      '<input class="as-url" type="url" placeholder="APK download link (https://...apk) - ফাঁকা রাখা যাবে যদি PACKAGE NAME থাকে">' +
+      '<input class="as-pkg" placeholder="Package name (e.g. com.dts.freefiremax)" maxlength="150" autocapitalize="none" autocomplete="off" spellcheck="false">' +
+      '<label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;letter-spacing:.4px;cursor:pointer"><input type="checkbox" class="as-booster"> HIDE FROM PHONE (ফোনের হোম স্ক্রিনে দেখাবে না, শুধু এই অ্যাপের Game Hub থেকে PLAY হবে)</label>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
         '<label style="display:flex;align-items:center;gap:7px;padding:8px 14px;border:1.5px solid #0b0b0f;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.5px;cursor:pointer"><input type="checkbox" class="as-acc-free" style="accent-color:#0b0b0f;width:16px;height:16px;margin:0">FREE</label>' +
         '<label style="display:flex;align-items:center;gap:7px;padding:8px 14px;border:1.5px solid #0b0b0f;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.5px;cursor:pointer"><input type="checkbox" class="as-acc-premium" style="accent-color:#0b0b0f;width:16px;height:16px;margin:0">PREMIUM</label>' +
@@ -5687,6 +6166,8 @@ function addAppStoreRow(name, icon, apkUrl, access){
   row.querySelector(".as-name").value = name || "";
   row.querySelector(".as-icon").value = icon || "";
   row.querySelector(".as-url").value = apkUrl || "";
+  row.querySelector(".as-pkg").value = pkg || "";
+  row.querySelector(".as-booster").checked = booster !== false;
   row.querySelector(".as-acc-free").checked = acc.free !== false || !acc.premium;
   if (acc.free === false) row.querySelector(".as-acc-free").checked = false;
   row.querySelector(".as-acc-premium").checked = !!acc.premium;
@@ -5711,9 +6192,12 @@ function collectAppStoreApps(){
     var url = rows[i].querySelector(".as-url").value.trim();
     var name = rows[i].querySelector(".as-name").value.trim();
     var icon = rows[i].querySelector(".as-icon").value.trim();
-    if (!url && !name && !icon) continue;
-    if (!url) throw new Error("App #" + (i+1) + " needs an APK download link.");
-    if (!validHttpsUrl(url)) throw new Error("App #" + (i+1) + "'s APK link must be a valid https:// link.");
+    var pkg = rows[i].querySelector(".as-pkg").value.trim();
+    var booster = rows[i].querySelector(".as-booster").checked;
+    if (!url && !name && !icon && !pkg) continue;
+    if (pkg && !/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/.test(pkg)) throw new Error("App #" + (i+1) + ": package name looks wrong (example: com.dts.freefiremax).");
+    if (!url && !pkg) throw new Error("App #" + (i+1) + " needs an APK download link or a package name.");
+    if (url && !validHttpsUrl(url)) throw new Error("App #" + (i+1) + "'s APK link must be a valid https:// link.");
     if (icon && !validHttpsUrl(icon)) throw new Error("App #" + (i+1) + "'s logo URL must be https://.");
     var free = rows[i].querySelector(".as-acc-free").checked;
     var prem = rows[i].querySelector(".as-acc-premium").checked;
@@ -5723,7 +6207,7 @@ function collectAppStoreApps(){
       var sel = rows[i]._selCats || {};
       Object.keys(sel).forEach(function(id){ cats.push({ id: id, name: sel[id] }); });
     }
-    out.push({ name: name || "App", icon: icon, apkUrl: url, access: { free: free, premium: prem, cats: cats } });
+    out.push({ name: name || "App", icon: icon, apkUrl: url, pkg: pkg, booster: booster, access: { free: free, premium: prem, cats: cats } });
   }
   return out;
 }
@@ -5748,7 +6232,7 @@ function loadSettings(){
       for (var i = 0; i < links.length; i++) addSocialLinkRow(links[i].name, links[i].url);
       $("appStoreList").innerHTML = "";
       var apps = raw.appStore || [];
-      for (var j = 0; j < apps.length; j++) addAppStoreRow(apps[j].name, apps[j].icon, apps[j].apkUrl, apps[j].access);
+      for (var j = 0; j < apps.length; j++) addAppStoreRow(apps[j].name, apps[j].icon, apps[j].apkUrl, apps[j].access, apps[j].pkg, apps[j].booster);
     })
     .catch(function(e){ message("setMsg", "Load error: " + e.message, "err"); });
 }
@@ -5842,57 +6326,41 @@ function bindSubcatForm(){
 
 
 var PG_PATH = "/access_gate";
-function pgGen(){
-  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
-  try { var a = new Uint32Array(10); crypto.getRandomValues(a); for (var i = 0; i < 10; i++) out += chars[a[i] % chars.length]; }
-  catch(e){ for (var j = 0; j < 10; j++) out += chars[Math.floor(Math.random() * chars.length)]; }
-  return "GX-" + out.slice(0, 5) + "-" + out.slice(5);
-}
 function loadPasswordGate(){
   dbRequest(PG_PATH, "GET", null).then(function(raw){
     raw = raw || {};
     // Support both old (separate) and new (shared) formats for backward compatibility
-    var pass = (raw.password || (raw.free && raw.free.password) || (raw.other && raw.other.password) || "").trim();
     var freeOn = raw.free ? !!raw.free.enabled : false;
     var otherOn = raw.other ? !!raw.other.enabled : false;
     var link = raw.getKeyUrl || (raw.free && raw.free.getKeyUrl) || (raw.other && raw.other.getKeyUrl) || "";
     var how = raw.howToUrl || (raw.free && raw.free.howToUrl) || (raw.other && raw.other.howToUrl) || "";
-    var ttl = raw.ttlHours != null ? raw.ttlHours : (raw.free && raw.free.ttlHours != null ? raw.free.ttlHours : (raw.other && raw.other.ttlHours != null ? raw.other.ttlHours : 0));
-    if ($("pgPass")) $("pgPass").value = pass;
     if ($("pgFreeOn")) $("pgFreeOn").checked = freeOn;
     if ($("pgOtherOn")) $("pgOtherOn").checked = otherOn;
     if ($("pgLink")) $("pgLink").value = link;
     if ($("pgHow")) $("pgHow").value = how;
-    if ($("pgTtl")) $("pgTtl").value = String(ttl);
   }).catch(function(){});
 }
 function savePasswordGate(){
   var btn = $("pgSaveBtn"); if (btn) btn.disabled = true;
   try {
-    var password = ($("pgPass").value || "").trim();
     var freeOn = !!$("pgFreeOn").checked;
     var otherOn = !!$("pgOtherOn").checked;
     var getKeyUrl = ($("pgLink").value || "").trim();
     var howToUrl = ($("pgHow").value || "").trim();
-    var ttlHours = parseInt($("pgTtl").value, 10) || 0;
 
-    if ((freeOn || otherOn) && !password) throw new Error("Password দাও, নইলে ACTIVE করা যাবে না।");
-    if (getKeyUrl && !validHttpsUrl(getKeyUrl)) throw new Error("Get Key link অবশ্যই HTTPS হতে হবে।");
+    if (getKeyUrl && !validHttpsUrl(getKeyUrl)) throw new Error("Get Key Portal URL অবশ্যই HTTPS হতে হবে।");
     if (howToUrl && !validHttpsUrl(howToUrl)) throw new Error("YouTube link অবশ্যই HTTPS হতে হবে।");
 
-    // New shared format + keep free/other for home.html compatibility
-    var shared = { password: password, getKeyUrl: getKeyUrl, howToUrl: howToUrl, ttlHours: ttlHours };
+    // No manual key/password is stored here. The separate HTML portal generates keys.
     var payload = {
-      password: password,
       getKeyUrl: getKeyUrl,
       howToUrl: howToUrl,
-      ttlHours: ttlHours,
-      free: Object.assign({}, shared, { enabled: freeOn }),
-      other: Object.assign({}, shared, { enabled: otherOn }),
+      free: { enabled: freeOn, getKeyUrl: getKeyUrl, howToUrl: howToUrl, mode: "free_key" },
+      other: { enabled: otherOn, getKeyUrl: getKeyUrl, howToUrl: howToUrl, mode: "skin_key" },
       updatedAt: Date.now()
     };
     dbRequest(PG_PATH, "PUT", payload)
-      .then(function(){ message("pgMsg", "Password Gate saved · " + new Date().toLocaleTimeString(), "ok"); })
+      .then(function(){ message("pgMsg", "Key Access settings saved · " + new Date().toLocaleTimeString(), "ok"); })
       .catch(function(e){ message("pgMsg", e.message, "err"); })
       .then(function(){ if (btn) btn.disabled = false; });
   } catch(e){
@@ -6090,6 +6558,9 @@ function bindHome(){
   $("deleteBtn").addEventListener("click", deleteTask);
   $("delClearBtn").addEventListener("click", delClearForm);
   $("puSaveBtn").addEventListener("click", savePremiumUser);
+  try{$("puRefreshBtn").addEventListener("click", loadPremiumUsers)}catch(e){}
+  try{$("puDeleteExpiredBtn").addEventListener("click", deleteAllExpiredPremium)}catch(e){}
+
   $("puResetBtn").addEventListener("click", resetPuForm);
   $("setSaveBtn").addEventListener("click", saveSettings);
   if ($("socialSaveBtn")) $("socialSaveBtn").addEventListener("click", function(){ this.disabled = true; saveSettings(); });
@@ -6099,7 +6570,6 @@ function bindHome(){
   if ($("lcSaveBtn")) $("lcSaveBtn").addEventListener("click", saveLoginConfigAdmin);
   loadLoginConfigAdmin();
   if ($("pgSaveBtn")) $("pgSaveBtn").addEventListener("click", savePasswordGate);
-  if ($("pgGen")) $("pgGen").addEventListener("click", function(){ $("pgPass").value = pgGen(); });
   loadPasswordGate();
   if ($("nbSaveBtn")) $("nbSaveBtn").addEventListener("click", saveCategoryNotice);
   if ($("nbClearBtn")) $("nbClearBtn").addEventListener("click", clearNoticeForm);
@@ -6129,6 +6599,7 @@ function bindHome(){
     $("puSearch").addEventListener("search", renderPremiumUsers);
   }
   loadPremiumUsers(); loadSettings(); loadSubcats();
+  try { bindAccountChangingUI(); loadAccountChanging(); } catch (e) {}
 }
 
 window.__homeBootReady = bindHome;
@@ -6670,5 +7141,112 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   load();
 })();
 </script>
+
+<script id="gx-free-admin">
+(function(){'use strict';
+ var DB='https://free-64221-default-rtdb.firebaseio.com';
+ var API_KEY='AIzaSyBl7Pk5_S22Tc6skvd8sX4sZ_-dOLXqPRY';
+ var ADMIN_UID='2hoVEVbV9Xb3dnQiVuxYHqlFviD2';
+ var ADMIN_EMAIL='admin78@gmail.com';
+ var ADMIN_PASSWORD='admin78'; /* background auto sign-in — not shown in UI */
+ var token='',tokenExpiry=0,rows=[];
+ function $(id){return document.getElementById(id)}
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function fmt(v){return v?new Date(Number(v)).toLocaleString():'—'}
+ function remain(e){var n=Number(e)-Date.now();if(n<=0)return 'EXPIRED';var z=Math.floor(n/1000),h=Math.floor(z/3600),m=Math.floor(z%3600/60),q=z%60;return h+'h '+m+'m '+q+'s'}
+ function authMsg(t,bad){var n=$('freeAdminAuthMsg');if(n){n.textContent=t;n.style.color=bad?'#d92b3c':''}}
+ function api(path,opts){opts=opts||{};opts.headers=opts.headers||{};if(token)opts.headers.Authorization='Bearer '+token;return fetch(DB+path+(path.indexOf('?')>=0?'&':'?')+'auth='+encodeURIComponent(token)+'&ts='+Date.now(),opts).then(function(r){if(!r.ok)throw Error('Firebase HTTP '+r.status);return r.status===204?null:r.json()})}
+ function signIn(silent){
+  var email=String(($('freeAdminEmail')&&$('freeAdminEmail').value)||ADMIN_EMAIL||'').trim()||ADMIN_EMAIL;
+  var password=String(($('freeAdminPassword')&&$('freeAdminPassword').value)||ADMIN_PASSWORD||'').trim()||ADMIN_PASSWORD;
+  if(!email||!password){if(!silent)authMsg('Email ও Password দিন।',true);return Promise.reject(Error('missing creds'));}
+  var b=$('freeAdminLogin');
+  if(b&&!silent){b.disabled=true;b.textContent='SIGNING IN…';authMsg('Firebase Authentication যাচাই হচ্ছে…');}
+  return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+API_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password,returnSecureToken:true})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw Error((d.error&&d.error.message)||'Authentication failed');return d})}).then(function(d){if(d.localId!==ADMIN_UID)throw Error('এই Email-এর UID অনুমোদিত Admin UID-এর সঙ্গে মেলেনি।');token=d.idToken;tokenExpiry=Date.now()+Math.max(60,Number(d.expiresIn||3600)-60)*1000;try{if($('freeAdminPassword'))$('freeAdminPassword').value=''}catch(e){}try{if($('freeAdminAuth'))$('freeAdminAuth').style.display='none';if($('freeAdminControls'))$('freeAdminControls').style.display='block';if($('freeAdminSignedIn'))$('freeAdminSignedIn').textContent='CONNECTED · Free Firebase (auto)'}catch(e){}load();return token}).catch(function(e){token='';if(!silent)authMsg('Sign in failed: '+e.message,true);throw e}).finally(function(){if(b&&!silent){b.disabled=false;b.textContent='SIGN IN TO FREE FIREBASE'}});
+ }
+ function autoSignInFree(){
+  return signIn(true).catch(function(e){try{authMsg('Auto sign-in failed: '+(e&&e.message||e),true);if($('freeAdminAuth'))$('freeAdminAuth').style.display='block'}catch(x){}});
+ }
+ function render(){var q=String(($('freeUserSearch')||{}).value||'').toLowerCase(),list=$('freeUsersList');if(!list)return;var a=rows.filter(function(r){return !q||[r.key,r.deviceId,r.deviceName].join(' ').toLowerCase().indexOf(q)>=0});$('freeUsersCount').textContent=a.length+' / '+rows.length+' records';if(!a.length){list.innerHTML='<div class="notice">No Free users found.</div>';return}list.innerHTML=a.map(function(r){var active=r.status==='active'&&Number(r.expiresAt)>Date.now(),canRevoke=r.status!=='revoked';return '<div class="pu-row"><div class="pu-head"><div class="pu-name">'+esc(r.deviceName||'Free User')+'</div><span class="status-badge '+(active?'active':'exp')+'">'+(active?'ACTIVE':(r.status==='revoked'?'REVOKED':(r.status==='unused'?'UNUSED':'EXPIRED')))+'</span></div><div class="pu-id">KEY: '+esc(r.key)+'</div><div class="pu-meta"><div>Device ID: '+esc(r.deviceId||'Not activated')+'</div><div>Activated: '+esc(fmt(r.activatedAt))+'</div><div>Expires: '+esc(fmt(r.expiresAt))+'</div><div>Remaining: '+esc(r.expiresAt?remain(r.expiresAt):'Not started')+'</div><div>Generated: '+esc(fmt(r.createdAt))+'</div></div>'+'<div class="actions" style="flex-wrap:wrap;gap:6px">'
++(canRevoke?'<button type="button" class="btn secondary" data-revoke="'+esc(r.key)+'">REVOKE</button>':'')
++'<button type="button" class="btn danger" data-fdel="'+esc(r.key)+'">DELETE</button>'
++'</div></div>'}).join('')}
+ function load(){if(!token||Date.now()>tokenExpiry){signOut('Session expired. Sign in again.');return}var b=$('freeUsersList');if(b)b.innerHTML='<div class="notice">Loading Free users…</div>';api('/free_keys.json').then(function(d){rows=Object.keys(d||{}).map(function(k){return Object.assign({key:k},d[k]||{})}).sort(function(a,b){return Number(b.activatedAt||b.createdAt||0)-Number(a.activatedAt||a.createdAt||0)});render()}).catch(function(e){if(b)b.innerHTML='<div class="notice">Free Firebase read failed: '+esc(e.message)+'</div>'})}
+ function revoke(key){if(!token||Date.now()>tokenExpiry){signOut('Session expired. Sign in again.');return}if(!confirm('এই Free Key revoke করবেন?'))return;api('/free_keys/'+encodeURIComponent(key)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'revoked',revokedAt:Date.now()})}).then(load).catch(function(e){alert('Revoke failed: '+e.message)})}
+ function deleteFreeKey(key){
+  if(!token||Date.now()>tokenExpiry){signOut('Session expired. Sign in again.');return}
+  if(!confirm('এই Free Key সম্পূর্ণ DELETE করবেন?\n'+key))return;
+  api('/free_keys/'+encodeURIComponent(key)+'.json',{method:'DELETE'}).then(load).catch(function(e){alert('Delete failed: '+e.message)});
+ }
+ function deleteFreeBulk(mode){
+  if(!token||Date.now()>tokenExpiry){signOut('Session expired. Sign in again.');return}
+  var now=Date.now();
+  var targets=rows.filter(function(r){
+    if(mode==='expired'){
+      return r.status==='active' && Number(r.expiresAt)>0 && Number(r.expiresAt)<=now
+        || (r.status!=='active' && r.status!=='unused' && r.status!=='revoked' && Number(r.expiresAt)>0 && Number(r.expiresAt)<=now)
+        || (r.status==='active' && Number(r.expiresAt)<=now);
+    }
+    if(mode==='inactive'){
+      return r.status==='unused' || r.status==='revoked' || (Number(r.expiresAt)>0 && Number(r.expiresAt)<=now);
+    }
+    return false;
+  });
+  /* also treat active+past expiresAt as expired */
+  if(mode==='expired'){
+    targets=rows.filter(function(r){
+      if(r.status==='revoked') return false;
+      if(r.status==='unused') return false;
+      if(Number(r.expiresAt)>0 && Number(r.expiresAt)<=now) return true;
+      if(r.status==='expired') return true;
+      return false;
+    });
+  }
+  if(!targets.length){alert(mode==='expired'?'কোনো EXPIRED Free user নেই।':'কোনো UNUSED/REVOKED/EXPIRED Free user নেই।');return}
+  if(!confirm((mode==='expired'?'EXPIRED':'UNUSED + REVOKED + EXPIRED')+' — মোট '+targets.length+' টি Free key DELETE হবে।\nএই কাজ undo করা যাবে না।'))return;
+  var i=0;
+  function next(){
+    if(i>=targets.length){load();alert('Deleted '+targets.length+' free keys.');return}
+    var k=targets[i++].key;
+    api('/free_keys/'+encodeURIComponent(k)+'.json',{method:'DELETE'}).then(next).catch(function(){next()});
+  }
+  next();
+ }
+ function signOut(msg){token='';tokenExpiry=0;rows=[];$('freeAdminAuth').style.display='block';$('freeAdminControls').style.display='none';authMsg(msg||'Signed out.',false);if($('freeUsersList'))$('freeUsersList').innerHTML='<div class="notice">Sign in to load Free users.</div>'}
+ document.addEventListener('DOMContentLoaded',function(){
+  try{if($('freeAdminEmail'))$('freeAdminEmail').value=ADMIN_EMAIL}catch(e){}
+  try{if($('freeAdminAuth'))$('freeAdminAuth').style.display='none'}catch(e){}
+  try{if($('freeAdminControls'))$('freeAdminControls').style.display='block'}catch(e){}
+  try{if($('freeAdminSignedIn'))$('freeAdminSignedIn').textContent='Connecting Free Firebase…'}catch(e){}
+  try{if($('freeAdminLogin'))$('freeAdminLogin').addEventListener('click',function(){signIn(false)})}catch(e){}
+  try{if($('freeAdminPassword'))$('freeAdminPassword').addEventListener('keydown',function(e){if(e.key==='Enter')signIn(false)})}catch(e){}
+  try{if($('freeAdminLogout'))$('freeAdminLogout').addEventListener('click',function(){signOut('Signed out.')})}catch(e){}
+  autoSignInFree();
+$('freeUsersRefresh').addEventListener('click',load);$('freeUserSearch').addEventListener('input',render);$('freeUsersList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-revoke]');if(b){revoke(b.getAttribute('data-revoke'));return}
+  var d=e.target.closest('[data-fdel]');if(d){deleteFreeKey(d.getAttribute('data-fdel'));return}
+});
+try{$('freeDeleteExpired').addEventListener('click',function(){deleteFreeBulk('expired')})}catch(e){}
+try{$('freeDeleteInactive').addEventListener('click',function(){deleteFreeBulk('inactive')})}catch(e){}
+setInterval(function(){if(token&&Date.now()>tokenExpiry){token='';autoSignInFree()}else if(token)render();else if(!token)autoSignInFree()},30000)});
+ window.gxLoadFreeUsers=load;
+})();
+</script>
+
+
+<script id="gx-download-center-admin-js">
+(function(){
+ var $=function(id){return document.getElementById(id)},cache={};
+ function msg(t,kind){var el=$('dcMsg');if(el){el.textContent=t;el.className='notice '+(kind||'')}}
+ function req(path,method,data){return dbRequest('/download_center/items'+(path?'/'+encodeURIComponent(path):''),method||'GET',data||null)}
+ function clear(){['dcEditId','dcName','dcDescription','dcImage','dcUrl','dcFileName','dcPath','dcVersion','dcSize'].forEach(function(id){$(id).value='' });$('dcCategory').value='gun';$('dcFileType').value='zip';$('dcSort').value='0';$('dcActive').checked=true;$('dcFeatured').checked=false;msg('Ready.','')}
+ function render(){var root=$('dcItems');if(!root)return;var ids=Object.keys(cache).sort(function(x,y){return Number(cache[x].sortOrder||0)-Number(cache[y].sortOrder||0)||Number(cache[y].updatedAt||0)-Number(cache[x].updatedAt||0)});if(!ids.length){root.innerHTML='<div class="notice">No Download Center products yet.</div>';return}root.innerHTML=ids.map(function(id){var p=cache[id]||{};return '<article class="dc-admin-row"><img src="'+esc(p.imageUrl||'')+'" onerror="this.style.visibility=\'hidden\'"><div><b>'+esc(p.name||'Untitled')+'</b><div class="hint">'+esc(p.category||'')+' · '+esc(p.version||'')+' · '+(p.active===false?'INACTIVE':'ACTIVE')+'</div><div class="dc-actions"><button class="btn secondary" type="button" data-dc-edit="'+esc(id)+'">EDIT</button><button class="btn secondary" type="button" data-dc-toggle="'+esc(id)+'">'+(p.active===false?'PUBLISH':'UNPUBLISH')+'</button><button class="btn danger" type="button" data-dc-delete="'+esc(id)+'">DELETE</button></div></div></article>'}).join('');root.querySelectorAll('[data-dc-edit]').forEach(function(b){b.onclick=function(){fill(b.getAttribute('data-dc-edit'))}});root.querySelectorAll('[data-dc-toggle]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-dc-toggle');req(id,'PATCH',{active:cache[id].active===false,updatedAt:Date.now()}).then(load).catch(function(e){msg(e.message,'err')})}});root.querySelectorAll('[data-dc-delete]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-dc-delete');if(!confirm('Delete this Download Center product?'))return;req(id,'DELETE').then(load).catch(function(e){msg(e.message,'err')})}})}
+ function load(){var b=$('dcRefresh');if(b)b.disabled=true;req('','GET').then(function(v){cache=v||{};render();msg('Loaded '+Object.keys(cache).length+' collection(s).','ok')}).catch(function(e){msg('Load failed: '+e.message,'err')}).then(function(){if(b)b.disabled=false})}
+ function fill(id){var p=cache[id];if(!p)return;$('dcEditId').value=id;$('dcName').value=p.name||'';$('dcCategory').value=p.category||'gun';$('dcDescription').value=p.description||'';$('dcImage').value=p.imageUrl||'';$('dcUrl').value=p.downloadUrl||'';$('dcFileName').value=p.fileName||'';$('dcFileType').value=p.fileType||'zip';$('dcPath').value=p.targetPath||'';$('dcVersion').value=p.version||'';$('dcSize').value=p.fileSize||'';$('dcSort').value=p.sortOrder||0;$('dcActive').checked=p.active!==false;$('dcFeatured').checked=p.featured===true;msg('Editing '+(p.name||id),'')}
+ function save(){var id=$('dcEditId').value,name=$('dcName').value.trim(),url=$('dcUrl').value.trim(),filename=$('dcFileName').value.trim(),path=$('dcPath').value.trim();if(!name||!url||!filename||!path){msg('Name, Download URL, File Name and Target Path are required.','err');return}if(!/^https:\/\//i.test(url)){msg('Download URL must use HTTPS.','err');return}var payload={name:name,title:name,category:$('dcCategory').value,description:$('dcDescription').value.trim(),imageUrl:$('dcImage').value.trim(),downloadUrl:url,fileName:filename,fileType:$('dcFileType').value,targetPath:path,fileEntries:[{fileName:filename,targetPath:path}],backupEnabled:true,version:$('dcVersion').value.trim()||'v1',fileSize:$('dcSize').value.trim(),sortOrder:Number($('dcSort').value)||0,active:$('dcActive').checked,featured:$('dcFeatured').checked,updatedAt:Date.now()};var b=$('dcSave');b.disabled=true;(id?req(id,'PATCH',payload):req('','POST',Object.assign(payload,{createdAt:Date.now()}))).then(function(){msg(id?'Collection updated.':'Collection created.','ok');clear();load()}).catch(function(e){msg('Save failed: '+e.message,'err')}).then(function(){b.disabled=false})}
+ if($('dcSave'))$('dcSave').addEventListener('click',save);if($('dcReset'))$('dcReset').addEventListener('click',clear);if($('dcRefresh'))$('dcRefresh').addEventListener('click',load);load();
+})();
+</script>
+
 </body>
   </html>
